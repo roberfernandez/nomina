@@ -24,3 +24,38 @@ Endarreriments i regularitzacions van separats, sense suma automàtica ni retard
 ## Dades i límits
 
 Única font laboral: export versionat de Cómputo recuperat amb la sessió i autorització existents. No es llegeixen calendaris, no es copia el motor laboral i no s’importen PDF en execució. Es mostra el subtotal conegut si falten dies, sense presentar-lo com a total definitiu. No es calcula el net de nòmina. Les regles numèriques estan limitades a 2026.
+
+
+## Hora Nona · criteri confirmat el 15/12/2026
+
+La fitxa I-53 d’Intranet TMB, «Conceptes salarials (Metro) → Prima Hora Nona»,
+aportada i localitzada per l’administrador i confirmada en la resposta
+d’Administració de Personal, substitueix la reserva anterior sobre els dies
+elegibles. Retribueix el tram 8a–9a hora del personal en actiu d’explotació
+adscrit a còmput en divendres, dissabtes, diumenges o festius oficials.
+La vigília entre setmana o un Non Stop no hi donen dret per si sols.
+
+Còmput és l’únic productor d’unitats: aplica la data de la jornada i el festiu
+oficial, el límit d’una hora i conserva el seu criteri existent de quarts
+iniciats. La fitxa diu fraccions d’1/4 h però no resol el sentit de
+l’arrodoniment dels residus. Nòmina no hi aplica un segon arrodoniment ni el
+percentatge contractual.
+
+La fitxa estableix el mateix mes de meritació i de nòmina, en les 12
+mensualitats ordinàries. Hora Nona passa a `timing: same`; aquesta excepció
+substitueix el desfasament anterior només per aquest concepte. Es retiren
+els textos que encara qualificaven la condició de divendres–diumenge com
+una hipòtesi. La fitxa del Diccionari enllaça I-53; no es publica la captura,
+el correu, cap rebut ni dada personal. La tarifa de 2026 no canvia.
+
+El canvi de Còmput regenera els exports en obrir i sincronitzar el calendari.
+Nòmina continua llegint les unitats conegudes/pending del productor, sense
+copiar el motor laboral ni alterar valoracions SAP. Estat: candidata fins a
+la comprovació funcional expressa de l’administrador.
+
+Verificació local: 103 proves autònomes superades, una integració opcional
+omesa i build complet. La integració amb el productor real de Còmput passa
+quan els dos repositoris són presents. La comprovació addicional de paritat
+textual dels motors de festius falla també a la base `a988637`: els fitxers
+comparats no es modifiquen aquí. El resultat de CI i desplegament es registra
+a la PR; no equival a validació funcional de l’usuari.

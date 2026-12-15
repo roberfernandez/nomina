@@ -31,6 +31,26 @@ test('V3 uses Hora Nona without percentage, reclassification or confirmation',()
  assert.equal(r.expected,7*10.35);assert.equal(r.state,'complete');
  assert.equal(unitsFor(facts(),'nightPayableMinutes').value,28);
 });
+test('Hora Nona dictionary uses the confirmed I-53 conditions and same-month settlement',async()=>{
+ const c=normalizedDictionary().find(c=>c.name==='Prima Hora Nona');
+ assert.match(c.description,/vuitena i la novena/);
+ assert.match(c.description,/personal en actiu d’explotació adscrit a còmput horari/);
+ assert.match(c.description,/divendres, dissabte, diumenge o festiu oficial/);
+ assert.match(c.description,/vigília entre setmana no hi dona dret/);
+ assert.match(c.formula,/quart d’hora/);assert.match(c.formula,/màxim d’una hora/);
+ assert.match(c.formula,/sense aplicar de nou el percentatge/);
+ assert.match(c.limits,/mateix mes/);assert.match(c.limits,/12 mensualitats ordinàries/);
+ assert.match(c.limits,/no concreta l’arrodoniment/);
+ assert.equal(new URL(c.sourceUrl).hostname,'tmbbcn.sharepoint.com');
+ assert.ok(c.sourceUrl.endsWith('/METRO/53.aspx'));
+ const variable=variableConcepts.find(c=>c.id==='nona');
+ assert.equal(variable.timing,'same');
+ assert.match(variable.note,/divendres, dissabte, diumenge o festiu oficial/);
+ const app=await readFile(new URL('../src/app-v3.js',import.meta.url),'utf8');
+ assert.match(app,/Font del criteri/);assert.match(app,/c\.sourceUrl/);
+ assert.match(app,/nocturnitat, Hora Nona, conveni i festiu E al mateix mes/);
+ assert.doesNotMatch(c.description+c.limits+variable.note,/hipòtesi|hipotètica|pendent de contrast/);
+});
 test('V3 fixed components support all percentages and tariff periods',()=>{
  const salary=fixedConcepts.find(c=>c.id==='salary');
  for(const percent of [75,78.14,78.91,85,85.81,100])assert.equal(calculate(salary,{profile:{percent},period:'2026-04'}).expected,1485.15*percent/100);
