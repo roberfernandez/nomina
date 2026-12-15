@@ -834,14 +834,16 @@ export const dictionary = [
   {
     "id": "69",
     "name": "Prima Hora Nona",
+    "sourceLabel": "Intranet TMB · Conceptes salarials (Metro) · I-53 Prima Hora Nona",
+    "sourceUrl": "https://tmbbcn.sharepoint.com/sites/Cont_Econ_Comp_Inf_Corp/SitePages/tmbnet/admifin_nomines/Catal%C3%A0/CONCEPTES/METRO/53.aspx",
     "types": [
       "nomina"
     ],
-    "description": "Prima associada al tram de jornada que compleix les condicions retributives de la Hora Nona. Es conserva la regla de càlcul vigent de Còmput mentre es contrasten les diferències amb SAP.",
-    "formula": "Unitats elegibles resoltes × tarifa aplicable, amb el tractament de fraccions acreditat.",
+    "description": "Retribueix el tram entre la vuitena i la novena hora de jornada laboral diària del personal en actiu d’explotació adscrit a còmput horari, quan la jornada es fa en divendres, dissabte, diumenge o festiu oficial. Treballar més de vuit hores en una vigília entre setmana no hi dona dret per si sol.",
+    "formula": "Suma mensual de les hores elegibles entre la vuitena i la novena hora, en fraccions d’un quart d’hora i amb un màxim d’una hora per jornada × tarifa horària aplicable. Nòmina utilitza les unitats de Còmput, sense aplicar de nou el percentatge contractual ni un segon arrodoniment.",
     "kind": "Variable",
     "metric": "horaNonaHours",
-    "limits": "La hipòtesi que només es genera en determinats dies de divendres a diumenge no és una regla nova confirmada. Les diferències continuen visibles i pendents d’investigació; no s’eliminen ajustant la regla als rebuts."
+    "limits": "La fitxa I-53 estableix l’abonament en la nòmina del mateix mes en què es generen les hores, en les 12 mensualitats ordinàries. La condició del dia s’avalua sobre la data de la jornada: una vigília, un Non Stop o un descans personal etiquetat FEST no equivalen a un festiu oficial. Còmput conserva el criteri de quarts iniciats; la fitxa no concreta l’arrodoniment dels quarts incomplets."
   },
   {
     "id": "70",
