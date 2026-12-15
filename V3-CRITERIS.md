@@ -59,3 +59,19 @@ quan els dos repositoris són presents. La comprovació addicional de paritat
 textual dels motors de festius falla també a la base `a988637`: els fitxers
 comparats no es modifiquen aquí. El resultat de CI i desplegament es registra
 a la PR; no equival a validació funcional de l’usuari.
+
+### Publicació de la revisió I-53
+
+La PR #8 integra el criteri i supera CI. El primer desplegament de Pages
+(49663416988) no trobava el paquet acabat de pujar; el reintent, amb tots dos
+paquets ja indexats, trobava dos `github-pages` homònims i no podia triar.
+El paquet correcte existia i les proves/build havien passat en tots dos intents.
+
+La correcció del workflow separa construcció i desplegament. Cada construcció
+publica un paquet identificat per execució i intent, i lliura aquest nom com
+a sortida del job. El desplegament usa exactament aquesta sortida: reintentar
+només el desplegament conserva la referència de la construcció correcta i
+reexecutar la construcció produeix un nom nou. No cal eliminar cap artefacte.
+S’utilitzen els inputs oficials `name` d’upload-pages-artifact v3 i
+`artifact_name` de deploy-pages v4, amb els mateixos permisos de Pages.
+La PR de publicació registra la verificació del contingut servit.
