@@ -3,6 +3,7 @@ import {receivedNightAverage} from './vacation-history.js';
 import {additionalRule,personalCalculation} from './resolved-rules-v3.js';
 import {dictionary} from './dictionary-v2.js';
 import {aggregateFacts} from './economics-v2.js';
+import {nightRateFor} from './payroll-rates.js';
 
 export const monthNames=['Gener','Febrer','Març','Abril','Maig','Juny','Juliol','Agost','Setembre','Octubre','Novembre','Desembre'];
 export const extraPaymentMonths=[3,6,9,12];
@@ -96,12 +97,8 @@ function payableSeniorityForExtra(joined,period){
  if(anniversary>effectDate)years--;
  return {quarters:Math.max(0,Math.floor(years/4)),initialBiennium:years>=2&&years<4};
 }
-function definitiveNightRate(period){
- if(!isPeriod(period))return null;
- const y=+period.slice(0,4),m=+period.slice(5);
- if(y===2025)return m<=5?2.46:2.56;
- if(y===2026)return 2.84;
- return null;
+function revaluedNightRate(period){
+ return nightRateFor(period,{revalued:true})?.rate??null;
 }
 function extraNightAverage(history,period,receivedHistory){
  if(receivedHistory)return receivedNightAverage(period,receivedHistory);
@@ -110,15 +107,15 @@ function extraNightAverage(history,period,receivedHistory){
  for(const p of months){
   const item=history.find(h=>h?.facts?.period===p||h?.period===p);
   const facts=item?.facts||item;
-  const rate=definitiveNightRate(p);
+  const rate=revaluedNightRate(p);
   const units=rate===null?null:unitsFor(facts,'nightPayableMinutes');
-  if(rate===null||!units||units.value===null||units.state!=='complete')return {expected:null,message:'Calen els 12 mesos anteriors complets de Nocturnidad Variable i una tarifa definitiva coneguda per a cada període.'};
+  if(rate===null||!units||units.value===null||units.state!=='complete')return {expected:null,message:'Calen els 12 mesos anteriors complets de Nocturnidad Variable i una tarifa de càlcul disponible per a cada període.'};
   rows.push({period:p,hours:units.value,rate,amount:units.value*rate});
  }
  const base=rows.reduce((s,r)=>s+r.amount,0)/12;
  const december=period.endsWith('-12');
  const expected=base*(december?1.3333:1);
- return {expected,label:'Estimació',warning:'Previsió reconstruïda amb hores i tarifes. Encara no és la mitjana dels imports percebuts d’I-102; cal importar l’historial econòmic per conciliar endarreriments.',message:`Base reconstruïda de 12 mesos: ${rows.reduce((s,r)=>s+r.amount,0).toFixed(2)} € / 12${december?' × 1,3333 (factor observat a la paga de desembre; fórmula completa encara pendent de fitxa original)':''}. Es recalculen els mesos amb la tarifa definitiva coneguda i no s’aplica de nou el percentatge contractual. Les diferències de calendari, tarifa o regularitzacions no es pressuposen simples arrodoniments.`};
+ return {expected,label:'Estimació',warning:'Previsió reconstruïda amb hores i tarifes. Encara no és la mitjana dels imports percebuts d’I-102; cal importar l’historial econòmic per conciliar endarreriments.',message:`Base reconstruïda de 12 mesos: ${rows.reduce((s,r)=>s+r.amount,0).toFixed(2)} € / 12${december?' × 1,3333 (factor observat a la paga de desembre; fórmula completa encara pendent de fitxa original)':''}. La revaloració de 2026 conserva la tarifa de càlcul reconstruïda de 2,8358 €/h, sense arrodonir-la a 2,84 ni arrodonir els productes intermedis. No s’aplica de nou el percentatge contractual. Aquesta precisió és revisable amb altres rebuts; les diferències de calendari o regularitzacions es mantenen separades.`};
 }
 export function ruleFor(concept,period){
  if(!isPeriod(period))return null;

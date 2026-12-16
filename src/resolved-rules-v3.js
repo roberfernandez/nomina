@@ -1,4 +1,5 @@
 import {validDate} from './personal-profile.js';
+import {nightRateFor} from './payroll-rates.js';
 export const FAMILY_POLICY=Object.freeze({reviewable:true,schoolEnd:'June of school year containing sixteenth birthday',monthAssessment:'month-end',paidMonths:[1,2,3,4,5,6,9,10,11,12]});
 const round=n=>Math.round((n+Number.EPSILON)*100)/100;
 export const lastDay=p=>`${p}-${new Date(Date.UTC(+p.slice(0,4),+p.slice(5),0)).getUTCDate()}`;
@@ -29,7 +30,7 @@ export function additionalRule(id,period){
  if(id==='official-holiday'&&[2025,2026].includes(year))return {rate:year===2025?84.93:90,formula:'tariff-only',unit:'day',source:'Taula / contrast documental del període',message:'Unitats encara no derivables automàticament.'};
  if(year!==2026)return null;
  const common={source:'Contrast documental 2026',formula:'units',unit:'day'};
- if(id==='night')return {...common,rate:m<=3?2.79:2.84,unit:'h',estimated:true,message:'Import estimat amb tarifa impresa; la precisió interna de TMB pot produir diferències de cèntims.'};
+ if(id==='night')return {...common,...nightRateFor(period),unit:'h',estimated:true};
  if(id==='conveni')return {...common,rate:3.81};
  if(id==='worked-holiday-e')return {...common,rate:60,estimated:true,message:'Mètrica candidata: diumenges treballats. Anomalies de gener i març no resoltes. I-38 no acredita el significat de la E.'};
  if(id==='special-day')return {...common,rate:202.39,formula:'tariff-only',message:'Cal determinar quins dies especials generen el dret econòmic; no s’aplica el comptador automàticament.'};

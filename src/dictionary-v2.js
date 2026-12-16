@@ -597,11 +597,11 @@ export const dictionary = [
     "types": [
       "nomina"
     ],
-    "description": "TMB imprime cantidad, precio e importe cuando dispone de ese desglose. Las unidades personales nunca se obtienen de estos ejemplos. La mayoría de multiplicaciones con el precio impreso no reproduce exactamente el abono: la causa no está acreditada (podría haber precisión no visible u otros ajustes). No se presenta ese precio como liquidación exacta.",
-    "formula": "Unidades de Cómputo × tarifa acreditada para el periodo",
+    "description": "El preu imprès i la tarifa de càlcul poden tenir precisions diferents. Nòmina conserva quatre decimals per a la tarifa reconstruïda de 2026 associada al preu imprès de 2,84 €/h. Les hores abonables arriben de Còmput; no es dedueixen de l’import del rebut.",
+    "formula": "Hores abonables de Còmput × tarifa de càlcul del període, conservant els decimals de la tarifa. L’import es mostra en cèntims al final, sense tornar a aplicar el percentatge contractual.",
     "kind": "Variable",
     "metric": "nightPayableMinutes",
-    "limits": "Ejemplos documentales individuales, no datos actuales del usuario. La aparición en un recibo normal puede ser una retroactividad de una paga extra. No acredita una tarifa universal."
+    "limits": "Abril–desembre 2026: 2,8358 €/h com a tarifa de càlcul reconstruïda, amb preu imprès de 2,84 €/h. S’aplica als comptes amb aquestes mateixes condicions de tarifa, sense importar dades personals ni ajustar cada import a un rebut. La precisió reconstruïda és revisable: no acredita la tarifa interna oficial de TMB ni s’extrapola al preu anterior de 2,79 €/h o a altres exercicis."
   },
   {
     "id": "50",

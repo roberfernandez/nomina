@@ -7,7 +7,7 @@ Revisió longitudinal: 107 documents (80 ordinaris i 27 extres), 84 denominacion
 - La sèrie a mes vençut no acredita una equivalència estable entre Plus Festiu, Plus Festivo Oficial i P.Festivo Trabajado E. Es mantenen separats i sense import automàtic. No s’expandeix la lletra E sense font.
 - Plus Especial és fix; Plus día Especial és variable. Les dates especials treballades no proven per si soles totes les condicions de pagament del segon.
 - Hora Nona conserva les unitats resoltes per Cómputo i la tarifa documentada de 2026. Les discrepàncies d’imputació històrica no es corregeixen alterant les unitats.
-- Nocturnitat conserva els minuts abonables de Cómputo. La precisió de les tarifes impreses i les discrepàncies històriques no permeten certificar-ne l’import. Pendent.
+- Nocturnitat conserva les unitats abonables de Còmput, incloses les hores diàries ja arrodonides del productor. La revisió del 16/12/2026 separa tarifa de càlcul i preu imprès; aplica 2,8358 €/h com a reconstrucció revisable de la tarifa impresa de 2,84 €/h. Vegeu `docs/nocturnitat-precision-2026.md` per abast, proves i estat de candidata. No és una tarifa interna oficial acreditada.
 - Plus Convenio: comptador disponible, però equivalències, puntualitat i reduccions no resoltes per a tots els contractes. Pendent econòmic.
 - Salario Base, Prima Fija i Plus Especial: bases explícites en extres contrastades amb ordinaris; estimació proporcional del component íntegre. Les regularitzacions prèvies a «Total Retroactividad» no incrementen la base ordinària.
 - Cto. Atención Cliente i Pr. Polivalencia AAC mantenen les bases documentades. Antigüedad necessita la base individual; no s’infereix del percentatge.

@@ -5,6 +5,7 @@ import {createProfileSync,markProfileDirty} from './profile-sync.js';
 import {profileOwner,readPersonal,savePersonal} from './personal-profile.js';
 import {loadPayrollFacts} from './computo-cloud-v2.js';
 import {euros,percentage} from './economics-v2.js';
+import {rateEuros} from './payroll-rates.js';
 import {monthNames,extraPaymentMonths,extraReferencePeriod,periodLabel,shiftPeriod,periodContext,visibleFacts,metrics,unitsFor,fixedConcepts,variableConcepts,extraConcepts,normalizedDictionary,calculate,isPeriod,ruleFor} from './month-model-v3.js';
 
 const root=document.querySelector('main');
@@ -41,7 +42,7 @@ function card(c,data,facts,period,history=[]){
  const label=rawLabel==='Regla coneguda'?'Pendent de calcular':rawLabel;
  const amount=result.expected===null?label:euros(result.expected);
  const r=result.rule;
- const formula=result.calculation|| (r?.formula==='proportional'?`${euros(r.base)} × ${percentage(data?.profile?.percent??null)}`:r?.rate!==undefined?`${r.formula==='tariff-only'?'Tarifa '+period.slice(0,4)+': ':r.formula==='family'?'Tarifa per fill: ':result.labour?.value===null?'Unitats no disponibles × ':number(result.labour?.value)+' '+(r.unit==='h'?'h':'unitats')+' × '}${euros(r.rate)}/${r.unit==='h'?'h':'unitat'}`:result.message||'Regla o dades encara no disponibles');
+ const formula=result.calculation|| (r?.formula==='proportional'?`${euros(r.base)} × ${percentage(data?.profile?.percent??null)}`:r?.rate!==undefined?`${r.formula==='tariff-only'?'Tarifa '+period.slice(0,4)+': ':r.formula==='family'?'Tarifa per fill: ':result.labour?.value===null?'Unitats no disponibles × ':number(result.labour?.value)+' '+(r.unit==='h'?'h':'unitats')+' × '}${rateEuros(r.rate)}/${r.unit==='h'?'h':'unitat'}`:result.message||'Regla o dades encara no disponibles');
  const counted=result.labour?.value!==null&&result.labour?.value!==undefined?`<p><b>${result.labour.unit==='day'?'Dies computats':'Temps computat'}:</b> ${labourText(result.labour)}</p>`:'';
  const pendingMessage=result.expected===null&&result.message?`<p class="notice">${esc(result.message)}</p>`:result.warning?`<p class="notice">${esc(result.warning)}</p>`:'';
  const caveat=c.id==='conveni'?'<p class="meta">Estimació: els permisos, retards i absències poden modificar aquest import. El recompte encara no incorpora tots aquests ajustos.</p>':c.id==='vacation-premiums'&&autoBasis&&result.expected!==null&&!readVacationBasis(localStorage,owner,vacPeriod)?'<p class="notice">Previsió provisional amb els imports percebuts i el calendari original. El criteri de dies i el període de TMB encara s’han de contrastar; pot diferir del rebut.</p>':'';
@@ -102,7 +103,7 @@ function rulePrice(rule,concept){
  if(rule?.formula==='family'&&typeof rule.rate==='number')return `${euros(rule.rate)}/fill/mes`;
  if(typeof rule?.rate==='number'){
   const unit=rule.unit==='h'?'h':rule.unit==='day'?'dia':'unitat';
-  return `${euros(rule.rate)}/${unit}`;
+  return `${rateEuros(rule.rate)}/${unit}`;
  }
  if(typeof rule?.base==='number'){
   if(rule.formula==='proportional')return `Base ${euros(rule.base)} × % contractual`;
@@ -163,7 +164,7 @@ function dictionaryPricing(c){
  const missingExtra=concept.kind==='extra'&&rows.reduce((s,r)=>s+r.months.length,0)<4
    ? '<p class="meta">Les bases de paga extra que encara no estan acreditades per a 2026 es mantenen pendents; no s’extrapola cap import.</p>'
    : '';
- return `<h2>Tarifa / base documentada</h2>${rows.map(row=>`<div class="calculation"><strong>${esc(row.price)}</strong><br><small>${esc(monthsLabel(row.months,row))}</small>${row.estimated?'<p class="meta"><strong>Tarifa de referència:</strong> el càlcul econòmic continua sent una estimació.</p>':''}${row.source?`<p class="meta">${esc(row.source)}</p>`:''}${row.message?`<p class="meta">${esc(row.message)}</p>`:''}</div>`).join('')}${missingExtra}<p class="meta">Són tarifes o bases documentades de 2026. No són l’import net personal: el càlcul final pot dependre d’unitats, percentatge contractual, meritació, absències o altres ajustos.</p>`;
+ return `<h2>${concept.id==='night'?'Tarifa de càlcul / preu imprès':'Tarifa / base documentada'}</h2>${rows.map(row=>`<div class="calculation"><strong>${esc(row.price)}</strong><br><small>${esc(monthsLabel(row.months,row))}</small>${row.estimated?'<p class="meta"><strong>Tarifa de referència:</strong> el càlcul econòmic continua sent una estimació.</p>':''}${row.source?`<p class="meta">${esc(row.source)}</p>`:''}${row.message?`<p class="meta">${esc(row.message)}</p>`:''}</div>`).join('')}${missingExtra}<p class="meta">Són tarifes o bases de referència de 2026; les reconstruccions s’identifiquen en cada regla. No són l’import net personal: el càlcul final pot dependre d’unitats, percentatge contractual, meritació, absències o altres ajustos.</p>`;
 }
 function marked(value){return highlightedParts(String(value??''),query).map(p=>p.match?`<mark>${esc(p.text)}</mark>`:esc(p.text)).join('');}
 function dictionaryResults(){const words=normalize(query).split(/\s+/).filter(Boolean);return dictionary.filter(c=>words.every(w=>normalize([c.name,...c.aliases,c.description,c.formula,c.limits,c.note].join(' ')).includes(w))).map(c=>{const text=[c.description,c.formula,c.limits,c.note,...c.aliases].filter(Boolean).join(' · ');return `<a class="dictionary-link" href="#concept/${c.id}"><div><strong>${marked(c.name)}</strong>${query.trim()?`<p class="dictionary-preview">${marked(excerpt(text,query,300))}</p>`:''}</div><span>›</span></a>`;}).join('')||'<p>Cap coincidència.</p>';}

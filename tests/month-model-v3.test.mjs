@@ -122,7 +122,7 @@ test('Nòmina uses Còmput daily-rounded payable hours without reconverting raw 
  for(const d of f.days){d.metrics.nightPayableMinutes=known(170,'min');d.metrics.nightPayableHours=known(2.83,'h');}
  assert.equal(unitsFor(f,'nightPayableMinutes').value,79.24);
  const r=calculate(variableConcepts.find(c=>c.id==='night'),{period:'2026-04',facts:f});
- assert.equal(r.expected.toFixed(2),'225.04');
+ assert.equal(r.expected.toFixed(2),'224.71');
 });
 
 test('97 raw hours remain 96.97 payable hours after the producer daily rounding',()=>{
@@ -130,5 +130,5 @@ test('97 raw hours remain 96.97 payable hours after the producer daily rounding'
  const f={schema:'computo-economic-facts-v1',producer:'computo-aac',version:'1',period:'2026-04',nightHoursMethod:'daily-rounded-2',days:minutes.map((m,i)=>({date:`2026-04-${String(i+1).padStart(2,'0')}`,metrics:{nightPayableMinutes:known(m,'min'),nightPayableHours:known(Number((m/60).toFixed(2)),'h')}}))};
  assert.equal(minutes.reduce((a,b)=>a+b,0)/60,97);
  assert.equal(unitsFor(f,'nightPayableMinutes').value,96.97);
- assert.equal(calculate(variableConcepts.find(c=>c.id==='night'),{period:'2026-04',facts:f}).expected.toFixed(2),'275.39');
+ assert.equal(calculate(variableConcepts.find(c=>c.id==='night'),{period:'2026-04',facts:f}).expected.toFixed(2),'274.99');
 });

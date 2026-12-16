@@ -22,7 +22,7 @@ test('seniority is derived, never a universal personal amount',()=>{
  assert.equal(calculate(c('seniority'),{period:'2026-04',profile:{percent:50}}).expected,null);
 });
 test('night tariff uses same activity period; hours are not prorated twice',()=>{
- for(const [period,rate] of [['2026-03',2.79],['2026-04',2.84]]){
+ for(const [period,rate] of [['2026-03',2.79],['2026-04',2.8358]]){
   const r=calculate(c('night'),{period,profile:{percent:50},facts:facts('nightPayableMinutes',120,'min',period)});
   assert.equal(r.expected,2*rate);assert.equal(r.label,'Estimació');
  }
