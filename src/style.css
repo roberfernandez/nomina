@@ -39,3 +39,4 @@ a.month-nav-arrow:hover{background:#23364a;border-color:#f3d46b}
 a.month-nav-arrow:focus-visible{outline:3px solid #98c5e0;outline-offset:3px}
 .month-nav-arrow[aria-disabled="true"]{opacity:.3}
 @media(max-width:450px){.month-navigation{grid-template-columns:44px minmax(0,1fr) 44px;gap:8px}.month-nav-arrow{width:44px;height:44px}}
+.strike-section table{min-width:0;table-layout:fixed}.strike-section td,.strike-section th{overflow-wrap:anywhere;padding:10px 6px}
