@@ -1,6 +1,8 @@
 # Nòmina · TMB Agent
 
-Revisió de visibilitat: [conceptes amb zero unitats](docs/conceptes-zero-2026.md). S'oculten sense selector quan el zero està resolt; les dades realment pendents continuen visibles. Candidata pendent de comprovació funcional de l'administrador.
+Canvi actual: [previsió de descompte per vaga](docs/vaga-descompte-2026.md), coordinada amb l’export de Còmput. Candidata pendent de comprovació funcional.
+
+Revisió de visibilitat: [conceptes amb zero unitats](docs/conceptes-zero-2026.md). S'oculten sense selector quan el zero està resolt; les dades realment pendents continuen visibles. L’administrador n’ha confirmat el funcionament el 16/12/2026.
 
 Miniapp de consulta y estimación de conceptos AAC: https://roberfernandez.github.io/nomina/. Consulta independiente de los datos personales, enlazada desde TMB Agent. No modifica Cómputo AAC ni servicios externos. Sin dependencias npm ni backend.
 
@@ -82,4 +84,5 @@ Todo se calcula en el navegador. Sin peticiones a APIs, telemetría o Supabase. 
 ## Verificación
 
 `npm test`: 30 pruebas: las 24 iniciales del motor/adaptador más 6 de presentación e integración PWA, incluyendo límites, granularidad, proporcionalidad, vigencias, duplicados y privacidad. `npm run build`: exportación estática. La revisión en navegador incluye consulta sin datos, búsqueda, escenario sintético y tarifa aportada. La publicación usa GitHub Actions y Pages desde main.
+
 
