@@ -19,4 +19,5 @@ test('a deployment versions the entry, stylesheet and every transitive rule impo
  }
  assert.ok(imports>10);
  const worker=await readFile(new URL('dist/sw.js',root),'utf8');assert.ok(worker.includes(`?v=${fingerprint}`));assert.ok(!worker.includes('__VERSION__'));
+ for(const name of await readdir(new URL('dist/src/',root)))if(name.endsWith('.js'))assert.ok(worker.includes(`'src/${name}'`),`Missing offline module ${name}`);
 });

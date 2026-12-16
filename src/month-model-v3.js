@@ -87,7 +87,7 @@ export function normalizedDictionary(){
   types:['nomina'],kind:'Guia general',metric:null,
   description:'Els descomptes del rebut no constitueixen un concepte salarial nou per cada complement afectat. Cal distingir les retencions i cotitzacions legals de les minoracions o regularitzacions retributives per absències, incapacitat temporal (IT), vaga o altres incidències.',
   formula:'No hi ha un percentatge ni un divisor universal: les retencions i cotitzacions depenen de les bases i normes aplicables; els ajustos salarials depenen de la causa, del conveni i de la liquidació documentada.',
-  limits:'Les línies originals de la nòmina es conserven per al contrast històric, amb el seu import i columna de descompte. El nom «Dto» no acredita per si mateix la fórmula, els dies afectats ni la causa. No es calcula una reducció de TMB sense una regla específica contrastada.'
+  limits:'Les línies originals de la nòmina es conserven per al contrast històric, amb el seu import i columna de descompte. El nom «Dto» no acredita per si mateix la fórmula, els dies afectats ni la causa. La vaga de jornada completa té una previsió específica reconstruïda per a 2026: hores previstes × 1,4, unitats a dos decimals i tarifes dels sis components fixos. Sense hores o bases conegudes, el descompte continua pendent.'
  };
  const where=normal.findIndex(c=>c.name==='Diferencias Seg Social');
  normal.splice(where<0?normal.length:where+1,0,discounts);
@@ -167,3 +167,4 @@ export function calculate(concept,{profile,facts,period,personal=null,history=[]
  if(rule.formula==='proportional')return {expected:typeof percent==='number'&&Number.isFinite(percent)&&percent>0&&percent<=100?rule.base*percent/100:null,state:typeof percent==='number'&&percent>0&&percent<=100?'component':'pending',label:rule.estimated?'Estimació':undefined,message:rule.message,rule,labour:null};
  return {expected:labour?.value===null||labour?.value===undefined?null:labour.value*rule.rate,state:labour?.state||'pending',label:labour?.value===null?'Regla coneguda':rule.estimated||labour?.state!=='complete'?'Estimació':'Calculat',message:rule.message,rule,labour};
 }
+

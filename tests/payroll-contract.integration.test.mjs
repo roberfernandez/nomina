@@ -6,7 +6,8 @@ import {pathToFileURL} from 'node:url';
 import {createRequire} from 'node:module';
 import vm from 'node:vm';
 import {loadPayrollFacts} from '../src/computo-cloud-v2.js';
-import {aggregateFacts} from '../src/economics-v2.js';
+import {aggregateFacts,parseComputoFacts} from '../src/economics-v2.js';
+import {calculateStrike} from '../src/strike-deductions.js';
 const repo=process.env.COMPUTO_REPO||resolve('../computo-aac');
 test('real producer → computo_sync payload → a different device consumer', {skip:!existsSync(resolve(repo,'app/page.tsx'))&&'Set COMPUTO_REPO to run the cross-repository contract'},async()=>{
  const require=createRequire(pathToFileURL(resolve(repo,'package.json'))),ts=require('typescript');
@@ -34,4 +35,15 @@ test('real producer → computo_sync payload → a different device consumer', {
  assert.equal(aggregateFacts(remote.facts,'horaNonaHours').value,1);
  assert.equal(aggregateFacts(remote.facts,'ordinaryHours').missing,30);
  assert.equal(aggregateFacts(remote.facts,'workedHolidayDays').value,null);
+ // A missed service crosses the real producer/parser boundary independently
+ // of the zero hours actually worked on a whole-day strike.
+ const strikeDays=Array.from({length:30},(_,i)=>({day:i+1,status:i===3?'HUELGA_LEGAL':'FEST',baseStatus:i===3?'AGCG':'FEST',special:'NINGUNA',extraHours:0}));
+ const strikeExport=JSON.parse(JSON.stringify(payrollFactsFor({11:{days:strikeDays}},2026,DEFAULT_PROFILE)));
+ const strikeFacts=parseComputoFacts(strikeExport.months[11]);
+ assert.equal(strikeFacts.days[3].activity.strike.minutes,364);
+ assert.equal(strikeFacts.days[3].metrics.ordinaryHours.value,0);
+ const deduction=calculateStrike({facts:strikeFacts,period:'2026-11',personal:{joined:'2018-02-01'}});
+ assert.equal(deduction.units,8.49);
+ assert.equal(deduction.rows[0].amount,55.27);
+ assert.equal(deduction.expected,85.41);
 });
