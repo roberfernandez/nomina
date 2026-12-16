@@ -38,6 +38,13 @@ export function unitsFor(facts,metric){
  const r=aggregateFacts(facts,dailyHours?'nightPayableHours':metric);
  return {...r,value:r.value===null?null:metric==='nightPayableMinutes'&&!dailyHours?r.value/60:r.value,unit:metric==='nightPayableMinutes'?'h':r.unit};
 }
+// Only resolved zero units may disappear; a partial zero is still unknown.
+export function hideZeroConcept(result){
+ if(result.hidden)return true;
+ const labour=result.labour;
+ if(labour)return labour.value===0&&labour.state==='complete'&&labour.pending===0&&labour.missing===0;
+ return result.expected===0&&!['pending','partial'].includes(result.state);
+}
 const fixedData=[
  ['salary','Salario Base','Retribució mensual corresponent a la teva categoria professional i jornada contractual. Les altes, baixes i absències poden modificar l’import del mes.'],
  ['seniority','Antigüedad','Complement pels anys de servei a l’empresa. Es genera per quadriennis, amb un bienni inicial quan correspon; l’import depèn de l’antiguitat reconeguda i de la jornada.'],

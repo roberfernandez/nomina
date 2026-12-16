@@ -6,7 +6,7 @@ import {profileOwner,readPersonal,savePersonal} from './personal-profile.js';
 import {loadPayrollFacts} from './computo-cloud-v2.js';
 import {euros,percentage} from './economics-v2.js';
 import {rateEuros} from './payroll-rates.js';
-import {monthNames,extraPaymentMonths,extraReferencePeriod,periodLabel,shiftPeriod,periodContext,visibleFacts,metrics,unitsFor,fixedConcepts,variableConcepts,extraConcepts,normalizedDictionary,calculate,isPeriod,ruleFor} from './month-model-v3.js';
+import {monthNames,extraPaymentMonths,extraReferencePeriod,periodLabel,shiftPeriod,periodContext,visibleFacts,metrics,unitsFor,hideZeroConcept,fixedConcepts,variableConcepts,extraConcepts,normalizedDictionary,calculate,isPeriod,ruleFor} from './month-model-v3.js';
 
 const root=document.querySelector('main');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -37,7 +37,7 @@ function card(c,data,facts,period,history=[]){
  const owner=profileOwner(localStorage),vacPeriod=facts?.period||period;
  const autoBasis=c.id==='vacation-premiums'?vacationHistoryBasis(vacPeriod,[...cache.values()],readPremiumHistory(localStorage,owner)).basis:null;
  const result=calculate(c,{profile:data?.profile,facts,period,personal:personal(),history:history.length?history:[...cache.values()],vacationBasis:readVacationBasis(localStorage,owner,vacPeriod)||autoBasis,receivedHistory:readPremiumHistory(localStorage,owner)});
- if(result.hidden)return '';
+ if(hideZeroConcept(result))return '';
  const rawLabel=result.label||(result.expected===null?'Pendent de calcular':result.state==='partial'?'Estimació':'Calculat');
  const label=rawLabel==='Regla coneguda'?'Pendent de calcular':rawLabel;
  const amount=result.expected===null?label:euros(result.expected);
@@ -56,7 +56,7 @@ function childInput(birth=''){return `<div class="fields"><label>Data de naixeme
 function variables(period,previous=false){return variableConcepts.filter(c=>!c.historical&&(!c.annual||period.endsWith('-01'))&&(!c.annualMonth||period.endsWith('-'+String(c.annualMonth).padStart(2,'0')))&&(!previous||c.timing!=='same'));}
 
 function summary(facts){
- return `<div class="facts-grid">${metrics.filter(([key])=>!['plusFestiuDays','specialRetributiveDays'].includes(key)).map(([key,label,unit])=>{const v=unitsFor(facts,key);return `<article><span>${label}</span><strong>${number(v.value)}${v.value===null?'':' '+unit}</strong><small>${v.state==='complete'?'Unitats disponibles':v.missing===null?'Sense export disponible':`${v.pending} pendents · ${v.missing} absents`}</small></article>`;}).join('')}${['official-holiday','worked-holiday-e','special-day'].map(id=>{const c=variableConcepts.find(c=>c.id===id),r=calculate(c,{facts,profile:facts?.profile,period:facts?.period||route(),history:[...cache.values()]});return `<article><span>${esc(c.name)}</span><strong>${r.labour?.value===undefined?'Pendent':number(r.labour.value)+' dies'}</strong><small>${r.labour?'Unitats estimades segons condicions':esc(r.message||'Falten dades')}</small></article>`;}).join('')}</div>`;
+ return `<div class="facts-grid">${metrics.filter(([key])=>!['plusFestiuDays','specialRetributiveDays'].includes(key)).map(([key,label,unit])=>{const v=unitsFor(facts,key);if(key!=='ordinaryHours'&&hideZeroConcept({labour:v}))return '';return `<article><span>${label}</span><strong>${number(v.value)}${v.value===null?'':' '+unit}</strong><small>${v.state==='complete'?'Unitats disponibles':v.missing===null?'Sense export disponible':`${v.pending} pendents · ${v.missing} absents`}</small></article>`;}).join('')}${['official-holiday','worked-holiday-e','special-day'].map(id=>{const c=variableConcepts.find(c=>c.id===id),r=calculate(c,{facts,profile:facts?.profile,period:facts?.period||route(),history:[...cache.values()]});if(hideZeroConcept(r))return '';return `<article><span>${esc(c.name)}</span><strong>${r.labour?.value===undefined?'Pendent':number(r.labour.value)+' dies'}</strong><small>${r.labour?'Unitats estimades segons condicions':esc(r.message||'Falten dades')}</small></article>`;}).join('')}</div>`;
 }
 function nav(){return `<nav class="v3-nav" aria-label="Navegació principal"><a href="#">Mesos</a><a href="#extras">Pagues extra</a><a href="#dictionary">Diccionari</a><a href="#profile">Perfil</a></nav>`;}
 function home(){return `<section class="hero"><img src="./assets/nomina-192.png" width="96" height="96" alt=""><div><p class="eyebrow">Nòmina V3</p><h1>La nòmina, mes a mes</h1><p>Fets de Cómputo i previsió econòmica</p></div></section><label class="year-picker">Any<select id="year">${Array.from({length:8},(_,i)=>2020+i).map(y=>`<option value="${y}" ${y===year?'selected':''}>${y}</option>`).join('')}</select></label><div class="months-grid">${monthNames.map((name,i)=>{const p=`${year}-${String(i+1).padStart(2,'0')}`;return `<a class="month-card" href="${href(p)}"><strong>${name}</strong><span>${year}</span><small>${periodContext(p,today()).state}</small></a>`;}).join('')}</div><p class="meta">Obre un mes per veure els seus fets laborals. Cada variable indica el seu període: nocturnitat, Hora Nona, conveni i festiu E al mateix mes. Els fixos pertanyen al mes de nòmina. Extres i endarreriments van separats.</p>`;}
