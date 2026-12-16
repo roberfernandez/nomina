@@ -1,5 +1,7 @@
 # Nòmina · TMB Agent
 
+Revisió de visibilitat: [conceptes amb zero unitats](docs/conceptes-zero-2026.md). S'oculten sense selector quan el zero està resolt; les dades realment pendents continuen visibles. Candidata pendent de comprovació funcional de l'administrador.
+
 Miniapp de consulta y estimación de conceptos AAC: https://roberfernandez.github.io/nomina/. Consulta independiente de los datos personales, enlazada desde TMB Agent. No modifica Cómputo AAC ni servicios externos. Sin dependencias npm ni backend.
 
 Estado de desarrollo actual: [precisión de Nocturnidad Variable, 16/12/2026](docs/nocturnitat-precision-2026.md). La candidata distingue la tarifa de cálculo reconstruida de cuatro decimales del precio impreso; conserva las unidades de Còmput y queda pendiente de validación funcional del administrador.
