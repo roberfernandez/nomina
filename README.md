@@ -1,5 +1,7 @@
 # Nòmina · TMB Agent
 
+Canvi actual: [previsió de vaga en les quatre pagues extra](docs/vaga-extres-previsio.md). Inclou escenari explícit de 2027 amb tarifes de referència de 2026; pendent de comprovació funcional.
+
 Canvi actual: [previsió de descompte per vaga](docs/vaga-descompte-2026.md), coordinada amb l’export de Còmput. Candidata pendent de comprovació funcional.
 
 Revisió de visibilitat: [conceptes amb zero unitats](docs/conceptes-zero-2026.md). S'oculten sense selector quan el zero està resolt; les dades realment pendents continuen visibles. L’administrador n’ha confirmat el funcionament el 16/12/2026.
