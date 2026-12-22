@@ -55,7 +55,7 @@ test('V3 fixed components support all percentages and tariff periods',()=>{
  const salary=fixedConcepts.find(c=>c.id==='salary');
  for(const percent of [75,78.14,78.91,85,85.81,100])assert.equal(calculate(salary,{profile:{percent},period:'2026-04'}).expected,1485.15*percent/100);
  assert.equal(ruleFor(salary,'2026-03').base,1459.67);
- assert.equal(calculate(salary,{profile:{percent:100},period:'2027-01'}).expected,null);
+ assert.equal(calculate(salary,{profile:{percent:100},period:'2027-01'}).expected,1551.98);assert.equal(calculate(salary,{profile:{percent:100},period:'2028-01'}).expected,null);
  assert.equal(calculate(salary,{profile:{},period:'2026-04'}).expected,null);
 });
 test('Prima Var. Productividad is forecast only in October using the contractual percentage',()=>{
@@ -131,4 +131,12 @@ test('97 raw hours remain 96.97 payable hours after the producer daily rounding'
  assert.equal(minutes.reduce((a,b)=>a+b,0)/60,97);
  assert.equal(unitsFor(f,'nightPayableMinutes').value,96.97);
  assert.equal(calculate(variableConcepts.find(c=>c.id==='night'),{period:'2026-04',facts:f}).expected.toFixed(2),'274.99');
+});
+
+test('January increase is informational, fixed-only, personal and never repeated',async()=>{const {salaryIncreaseJanuary,ruleFor}=await import('../src/month-model-v3.js');
+ const r=salaryIncreaseJanuary('2027-01',{percent:85.81});assert.equal(r.partial,true);assert.equal(r.amount.toFixed(2),'82.94');
+ const full=salaryIncreaseJanuary('2027-01',{percent:100},{joined:'2018-02-01'});assert.equal(full.partial,false);assert.ok(full.amount>r.amount);
+ assert.equal(salaryIncreaseJanuary('2027-02',{percent:100}),null);assert.equal(salaryIncreaseJanuary('2026-01',{percent:100}),null);assert.equal(salaryIncreaseJanuary('2027-01',{}).amount,null);
+ assert.equal(ruleFor({id:'salary'},'2027-03').base,1551.98);assert.equal(ruleFor({id:'extra-salary'},'2027-03').base,1551.98);assert.equal(ruleFor({id:'salary'},'2026-03').base,1459.67);
+ assert.equal(ruleFor({id:'conveni'},'2027-01').rate,3.98);assert.equal(ruleFor({id:'nona'},'2027-01').rate,10.82);assert.equal(ruleFor({id:'school'},'2027-01'),null);
 });

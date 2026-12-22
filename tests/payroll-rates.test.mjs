@@ -22,7 +22,7 @@ test('calculation precision is distinct from printed price and bounded by tariff
  assert.match(r.message,/reconstruït/);assert.match(r.message,/no és una tarifa interna publicada/);
  for(const p of ['2026-04','2026-12'])assert.equal(nightRateFor(p).rate,2.8358);
  for(const p of ['2026-01','2026-03'])assert.equal(nightRateFor(p).rate,2.79);
- for(const p of [null,'','2026-00','2026-13','2026-4','2027-01','2025-12'])assert.equal(nightRateFor(p),null);
+ for(const p of [null,'','2026-00','2026-13','2026-4','2028-01','2025-12'])assert.equal(nightRateFor(p),null);
  r.rate=0;assert.equal(nightRateFor('2026-10').rate,2.8358);
 });
 
@@ -63,7 +63,7 @@ test('known zero, missing facts and partial months keep their existing meaning',
  assert.equal(r.label,'Estimació');assert.equal(r.expected.toFixed(2),'267.27');
  partial.days[0].metrics.nightPayableHours={state:'pending',value:null,unit:'h'};
  assert.equal(calculate(night,{period:'2026-04',facts:partial}).labour.pending,1);
- assert.equal(calculate(night,{period:'2027-01',facts:monthFacts('2027-01',195)}).expected,null);
+ assert.equal(calculate(night,{period:'2027-01',facts:monthFacts('2027-01',195)}).expected.toFixed(2),(31*3.25*2.9634).toFixed(2));
 });
 
 test('extra-night reconstruction shares the precise 2026 revaluation without changing older rates',()=>{
@@ -89,3 +89,5 @@ test('unit-price presentation exposes four decimals while monetary totals remain
  assert.match(rateEuros(10.35),/^10,35/);
  assert.match(euros(97.5*2.8358),/^276,49/);
 });
+
+ test('2027 rate preserves calculation precision and is provisional',()=>{const r=nightRateFor('2027-01');assert.equal(r.rate,2.9634);assert.equal(r.printedRate,2.96);assert.equal(r.rateStatus,'projected');});

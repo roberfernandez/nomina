@@ -1,5 +1,5 @@
 import {validDate} from './personal-profile.js';
-import {nightRateFor} from './payroll-rates.js';
+import {nightRateFor,increase2027,INCREASE_SOURCE} from './payroll-rates.js';
 export const FAMILY_POLICY=Object.freeze({reviewable:true,schoolEnd:'June of school year containing sixteenth birthday',monthAssessment:'month-end',paidMonths:[1,2,3,4,5,6,9,10,11,12]});
 const round=n=>Math.round((n+Number.EPSILON)*100)/100;
 export const lastDay=p=>`${p}-${new Date(Date.UTC(+p.slice(0,4),+p.slice(5),0)).getUTCDate()}`;
@@ -28,6 +28,17 @@ export function familyUnits(personal,period){
 export function additionalRule(id,period){
  const year=+period.slice(0,4),m=+period.slice(5);
  if(id==='official-holiday'&&[2025,2026].includes(year))return {rate:year===2025?84.93:90,formula:'tariff-only',unit:'day',source:'Taula / contrast documental del període',message:'Unitats encara no derivables automàticament.'};
+ if(year===2027){
+  if(id==='night')return {formula:'units',unit:'h',estimated:true,...nightRateFor(period)};
+  if(id==='vacation-premiums')return additionalRule(id,'2026-12');
+  if(['conveni','worked-holiday-e','special-day','official-holiday','seniority','vacation-bonus'].includes(id)){
+   const r=additionalRule(id,'2026-12');
+   const updated={...r,estimated:true,source:INCREASE_SOURCE,message:INCREASE_SOURCE};
+   for(const k of ['rate','base','quarterRate','bienniumRate'])if(typeof r[k]==='number')updated[k]=increase2027(r[k]);
+   return updated;
+  }
+  return null;
+ }
  if(year!==2026)return null;
  const common={source:'Contrast documental 2026',formula:'units',unit:'day'};
  if(id==='night')return {...common,...nightRateFor(period),unit:'h',estimated:true};
@@ -40,16 +51,16 @@ export function additionalRule(id,period){
  if(id==='school'||id==='nursery')return {...common,formula:'family',rate:id==='school'?28.17:96.58,source:'I-10 / I-10_1 · 10 mensualitats, setembre–juny',message:'Estimació segons dates de naixement. Regla provisional revisable: tall al final del curs dels 16 anys; valoració a final de mes, sense doble ajuda. Guarderia abans dels 3 anys segons el criteri provisional acordat.'};
  return null;
 }
-export function annualVacation({personal,profile,history=[],period}){
- if(!personal?.joined)return {expected:null,message:'Falta la data d’incorporació. Base anual 1.476,28 €; cal permanència i historial de jornada.'};
+export function annualVacation({personal,profile,history=[],period,base=period.startsWith('2027-')?increase2027(1476.28):1476.28}){
+ if(!personal?.joined)return {expected:null,message:'Falta la data d’incorporació; cal permanència i historial de jornada.'};
  const y=+period.slice(0,4),start=`${y}-01-01`,end=`${y}-12-31`,from=personal.joined>start?personal.joined:start;
  if(from>end)return {expected:0,message:'Incorporació posterior a aquest exercici.'};
  const count=(Date.parse(end)-Date.parse(start))/86400000+1,days=(Date.parse(end)-Date.parse(from))/86400000+1;
  // Only explicit daily profiles prove historical percentages; a snapshot month profile does not.
  const daily=new Map();for(const f of history)for(const d of f?.days||[])if(d.date>=from&&d.date<=end&&d.profile?.percent>0&&d.profile.percent<=100)daily.set(d.date,d.profile.percent);
- if(daily.size===days)return {expected:1476.28*[...daily.values()].reduce((s,p)=>s+p/100,0)/count,message:'Prorrateig diari de l’exercici amb historial explícit de jornada. Subjecte a regularització i continuïtat contractual.'};
+ if(daily.size===days)return {expected:base*[...daily.values()].reduce((s,p)=>s+p/100,0)/count,message:'Prorrateig diari de l’exercici amb historial explícit de jornada. Subjecte a regularització i continuïtat contractual.'};
  const percent=profile?.percent;
- return {expected:percent>0&&percent<=100?1476.28*percent/100*days/count:null,message:`Escenari estimat de permanència ${from}–${end}, no liquidació definitiva. Falta historial complet de percentatges/continuïtat: s’utilitza el percentatge actual només com a hipòtesi constant. Base anual × percentatge × ${days}/${count}.`};
+ return {expected:percent>0&&percent<=100?base*percent/100*days/count:null,message:`Escenari estimat de permanència ${from}–${end}, no liquidació definitiva. Falta historial complet de percentatges/continuïtat: s’utilitza el percentatge actual només com a hipòtesi constant. Base anual × percentatge × ${days}/${count}.`};
 }
 export function personalCalculation(id,rule,{personal,profile,period,history}){
  if(rule.formula==='seniority'){
@@ -60,6 +71,6 @@ export function personalCalculation(id,rule,{personal,profile,period,history}){
   const u=familyUnits(personal,period),n=u?.[id==='school'?'school':'nursery'];
   return {expected:n===undefined?null:n*rule.rate,label:'Estimació',hidden:n===0,message:u?`${n} fills elegibles × ${rule.rate.toFixed(2)} €; sense percentatge contractual. ${u.transition?'Mes de transició d’edat: criteri de final de mes revisable. ':''}${rule.message}`:'Desa les dates de naixement a Perfil, o desa sense fills si no en tens.'};
  }
- if(rule.formula==='annual')return {...annualVacation({personal,profile,period,history}),label:'Estimació'};
+ if(rule.formula==='annual')return {...annualVacation({personal,profile,period,history,base:rule.base}),label:'Estimació'};
  return null;
 }

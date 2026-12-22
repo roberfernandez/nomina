@@ -25,10 +25,10 @@ test('four individual components use one twelfth and only December salary/senior
  assert.deepEqual(f[0].rows.map(r=>r.rate),[.72,.07,.06,.11]);
  assert.deepEqual(f[0].rows.map(r=>r.amount),[6.05,.59,.5,.92]);
  assert.equal(f[0].expected,8.06);
- assert.deepEqual(f[1].rows.map(r=>r.rate),[.54,.05,.06,.11]);
- assert.equal(f[1].expected,6.38);
- assert.equal(f[0].scenario,false);assert.equal(f[1].scenario,true);assert.equal(f[1].tariffPeriod,'2026-12');
- assert.equal(model.ruleFor({id:'salary'},'2027-03'),null,'scenario must not create an ordinary 2027 tariff');
+ assert.deepEqual(f[1].rows.map(r=>r.rate),[.57,.06,.06,.11]);
+ assert.equal(f[1].expected,6.71);
+ assert.equal(f[0].scenario,false);assert.equal(f[1].scenario,true);assert.equal(f[1].tariffPeriod,'2027-03');
+ assert.equal(model.ruleFor({id:'salary'},'2027-03').base,1551.98);
 });
 test('forecast reuses actual hours for all percentages and keeps missing durations/base pending',()=>{
  for(const p of [50,75,78.14,78.91,85,85.81,100])assert.equal(forecast.forecastStrikeExtras({facts:month('2026-11',360,p),personal})[0].expected,8.06);
@@ -41,7 +41,7 @@ test('forecast reuses actual hours for all percentages and keeps missing duratio
 });
 test('payment view collects known strikes once, expires them and flags missing historical months',()=>{
  const facts=month(),get=(p,h)=>forecast.strikeExtraForPayment({paymentPeriod:p,history:h,personal});
- const r=get('2027-03',[facts,{facts}]);assert.equal(r.units,8.4);assert.equal(r.expected,6.38);assert.equal(r.days.length,1);assert.equal(r.state,'partial');
+ const r=get('2027-03',[facts,{facts}]);assert.equal(r.units,8.4);assert.equal(r.expected,6.71);assert.equal(r.days.length,1);assert.equal(r.state,'partial');
  assert.equal(get('2027-12',[facts]).visible,false);
  const full=forecast.extraStrikeHistoryPeriods('2027-03').map(p=>p===facts.period?facts:month(p,false));
  assert.equal(get('2027-03',full).missingPeriods.length,0);
@@ -71,8 +71,8 @@ test('shipped UI shows next payments, source dates and explicit price scenarios 
  const ctx={...model,...economics,...forecast,calculateStrike,document:{querySelector:()=>({})},localStorage:{getItem:()=>null},location:{hash:'#2026-11'},createProfileSync:()=>()=>{},profileOwner:()=>null,readPersonal:()=>personal,fetch:()=>{},Intl,Date};
  vm.createContext(ctx);vm.runInContext(source,ctx);const html=ctx.futureStrikeExtras(month());
  for(const p of ['2026-12','2027-03','2027-06','2027-09'])assert.match(html,new RegExp(`#extra/${p}`));
- assert.match(html,/tarifes 2026/);assert.match(html,/no es resten de nou/);assert.doesNotMatch(html,/NaN|undefined/);
+ assert.match(html,/4,5 %/);assert.match(html,/no es resten de nou/);assert.doesNotMatch(html,/NaN|undefined/);
  vm.runInContext('cache.set("2026-11",{facts:inputFacts})',Object.assign(ctx,{inputFacts:month()}));
- const extra=ctx.strikeExtraSection('2027-03');assert.match(extra,/-6,38/);assert.match(extra,/2026-11-17/);assert.doesNotMatch(extra,/NaN|undefined/);
+ const extra=ctx.strikeExtraSection('2027-03');assert.match(extra,/-6,71/);assert.match(extra,/2026-11-17/);assert.doesNotMatch(extra,/NaN|undefined/);
  assert.equal(ctx.strikeExtraSection('2027-12'),'');
 });

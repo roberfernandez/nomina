@@ -87,3 +87,5 @@ test('confirmed Jan 5 and Jan 6 service valuations override the unconfirmed even
  const f=month('2026-01'),dec=month('2025-12');for(const n of [1,5,6]){work(f,n,n===5?'18:46–02:50':'18:46–00:50');f.days[n-1].activity.officialHolidayMode='PROPORTIONAL';}
  assert.equal(calc('official-holiday',context(f,[dec])).expected,231.69);
 });
+
+test('2027 festive projections use new rates without changing eligibility',()=>{const f=month('2027-09');work(f,11,'10:00–16:00');f.days[10].activity.officialHolidayMode='E';const r=calc('official-holiday-e',context(f));assert.equal(r.expected,94.05);assert.equal(r.labour.value,1);assert.match(r.message,/4,5 %/);});

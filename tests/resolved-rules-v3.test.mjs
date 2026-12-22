@@ -26,7 +26,7 @@ test('night tariff uses same activity period; hours are not prorated twice',()=>
   const r=calculate(c('night'),{period,profile:{percent:50},facts:facts('nightPayableMinutes',120,'min',period)});
   assert.equal(r.expected,2*rate);assert.equal(r.label,'Estimació');
  }
- assert.equal(c('night').timing,'same');assert.equal(ruleFor(c('night'),'2027-01'),null);
+ assert.equal(c('night').timing,'same');assert.equal(ruleFor(c('night'),'2027-01').rate,2.9634);assert.equal(ruleFor(c('night'),'2028-01'),null);
 });
 test('Convenio and candidate festive E use original units only',()=>{
  assert.equal(calculate(c('conveni'),{period:'2026-04',facts:facts('plusConveniDays',25,'day')}).expected,95.25);
