@@ -3,7 +3,7 @@ import {receivedNightAverage} from './vacation-history.js';
 import {additionalRule,personalCalculation} from './resolved-rules-v3.js';
 import {dictionary} from './dictionary-v2.js';
 import {aggregateFacts} from './economics-v2.js';
-import {nightRateFor} from './payroll-rates.js';
+import {nightRateFor,increase2027,INCREASE_SOURCE} from './payroll-rates.js';
 
 export const monthNames=['Gener','Febrer','Març','Abril','Maig','Juny','Juliol','Agost','Setembre','Octubre','Novembre','Desembre'];
 export const extraPaymentMonths=[3,6,9,12];
@@ -131,6 +131,24 @@ export function ruleFor(concept,period){
   return {base:1300,formula:'proportional',source:'Nòmina d’octubre 2026 · base i percentatge contractual documentats',estimated:period.slice(0,4)!=='2026',message:'La prima es paga amb la nòmina d’octubre. La base de 1.300 € es documenta el 2026; en altres anys cal confirmar que no hagi canviat.'};
  }
  const revised=additionalRule(concept.id,period);if(revised)return revised;
+ if(period.startsWith('2027-')){
+  const id=concept.id,m=+period.slice(5);
+  const projected=r=>({...r,estimated:true,source:INCREASE_SOURCE,message:INCREASE_SOURCE});
+  if(['salary','fixed-premium','special-fixed','aac','polyvalence','nona'].includes(id)){
+   const r=ruleFor(concept,'2026-12');
+   return projected({...r,...(r.base!==undefined?{base:increase2027(r.base)}:{rate:increase2027(r.rate)})});
+  }
+  if(extraPaymentMonths.includes(m)){
+   if(id==='extra-night')return ruleFor(concept,'2026-12');
+   if(id==='extra-seniority'){
+    const r=ruleFor(concept,'2026-12'),s=additionalRule('seniority',period);
+    return projected({...r,base:s.base,quarterRate:s.quarterRate,bienniumRate:s.bienniumRate,factor:m===12?1.3333:1});
+   }
+   const ordinary={'extra-salary':'salary','extra-fixed-premium':'fixed-premium','extra-special-fixed':'special-fixed'}[id];
+   if(ordinary){const r=ruleFor({id:ordinary},period);return projected({...r,base:r.base*(id==='extra-salary'&&m===12?1.3333:1)});}
+  }
+  return null;
+ }
  if(!isPeriod(period)||period.slice(0,4)!=='2026')return null;
  const month=+period.slice(5), id=concept.id;
  const base=id==='salary'?(month<=3?1459.67:1485.15):id==='fixed-premium'?167.03:id==='special-fixed'?287.51:id==='aac'?133.10:id==='polyvalence'?75.14:
@@ -142,10 +160,24 @@ export function ruleFor(concept,period){
  if(id==='extra-night'&&[3,6,9,12].includes(month))return {formula:'night-average-12m',source:'I-102 · mitjana monetària de Nocturnidad Variable dels 12 mesos anteriors; contrast longitudinal de pagues extra 2024–2026',estimated:true,message:'No s’aplica de nou el percentatge contractual. Les revisions conegudes de tarifa es recalculen sobre el període d’origen; poden quedar diferències de cèntims per regularitzacions o primes de vacances.'};
  return null;
 }
+// Informative comparison only: same contract and same payable seniority, no extra wage line.
+export function salaryIncreaseJanuary(period,profile,personal=null){
+ if(period!=='2027-01')return null;
+ const percent=profile?.percent;
+ if(!Number.isFinite(percent)||percent<=0||percent>100)return {amount:null,partial:true};
+ const ids=['salary','fixed-premium','special-fixed','aac','polyvalence'];
+ let difference=ids.reduce((sum,id)=>sum+ruleFor({id},period).base-ruleFor({id},'2026-12').base,0);
+ const senior=payableSeniorityForExtra(personal?.joined,period);
+ if(senior){
+  const before=additionalRule('seniority','2026-12'),after=additionalRule('seniority',period);
+  difference+=senior.quarters*(after.quarterRate-before.quarterRate)+(senior.initialBiennium?after.bienniumRate-before.bienniumRate:0);
+ }
+ return {amount:difference*percent/100,partial:!senior};
+}
 export function calculate(concept,{profile,facts,period,personal=null,history=[],vacationBasis=null,receivedHistory=null}){
  if(['official-holiday','official-holiday-e','special-day','vacation-premiums','worked-holiday-e'].includes(concept.id)){
   const own=calculateEntitlement(concept.id,{facts,profile,period,history,vacationBasis});
-  return {...own,rule:{source:concept.id==='vacation-premiums'?'I-98 · Primes en vacances':concept.id==='worked-holiday-e'?'I-38 · Festivo Trabajado E · variant íntegra estimada':'I-78 · Conveni FMB, arts. 9–12'}};
+  return {...own,rule:{source:facts?.period?.startsWith('2027-')&&concept.id!=='vacation-premiums'?INCREASE_SOURCE:concept.id==='vacation-premiums'?'I-98 · Primes en vacances':concept.id==='worked-holiday-e'?'I-38 · Festivo Trabajado E · variant íntegra estimada':'I-78 · Conveni FMB, arts. 9–12'}};
  }
  const rule=ruleFor(concept,period),labour=concept.metric?unitsFor(facts,concept.metric):null;
  const percent=profile?.percent;

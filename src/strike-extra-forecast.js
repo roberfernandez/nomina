@@ -20,9 +20,8 @@ export function extraStrikeHistoryPeriods(paymentPeriod){
 }
 function tariffs(paymentPeriod,personal){
  const documented=paymentPeriod.startsWith('2026-');
- // Keep 2027 explicitly as a constant-2026-price scenario. Do not silently
- // populate the ordinary tariff tables or extrapolate to later years.
- const tariffPeriod=documented?paymentPeriod:paymentPeriod.startsWith('2027-')?'2026-12':null;
+ // 2027: announced increase, not a confirmed deduction tariff.
+ const tariffPeriod=documented||paymentPeriod.startsWith('2027-')?paymentPeriod:null;
  const december=paymentPeriod.endsWith('-12');
  const rows=components.map(([id,name])=>{
   const rule=tariffPeriod?ruleFor({id},tariffPeriod):null;
