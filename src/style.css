@@ -40,3 +40,6 @@ a.month-nav-arrow:focus-visible{outline:3px solid #98c5e0;outline-offset:3px}
 .month-nav-arrow[aria-disabled="true"]{opacity:.3}
 @media(max-width:450px){.month-navigation{grid-template-columns:44px minmax(0,1fr) 44px;gap:8px}.month-nav-arrow{width:44px;height:44px}}
 .strike-section table{min-width:0;table-layout:fixed}.strike-section td,.strike-section th{overflow-wrap:anywhere;padding:10px 6px}
+
+/* Informative salary comparisons: compact, responsive and not a payroll line. */
+.increase-concept{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;padding:10px 0;border-top:1px solid #ffffff20;margin-top:8px}.increase-concept strong,.increase-breakdown td:last-child strong{color:#65c5a5;font-variant-numeric:tabular-nums}.increase-concept small{grid-column:1/-1;color:#a8b6c7;line-height:1.45}.increase-breakdown .table-wrap{margin-top:8px}.increase-breakdown table{min-width:0;font-size:12px}.increase-breakdown td,.increase-breakdown th{padding:9px 5px;overflow-wrap:anywhere}.increase-breakdown td{text-align:right;font-variant-numeric:tabular-nums}.increase-breakdown th[scope="row"]{font-weight:500;color:inherit;text-align:left}.increase-breakdown th:not(:first-child){text-align:right}.increase-breakdown th small{display:block;color:#a8b6c7}

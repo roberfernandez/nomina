@@ -1,6 +1,6 @@
-import {calculateEntitlement} from './entitlement-rules.js';
+import {calculateEntitlement,officialHolidayRate} from './entitlement-rules.js';
 import {receivedNightAverage} from './vacation-history.js';
-import {additionalRule,personalCalculation} from './resolved-rules-v3.js';
+import {additionalRule,personalCalculation,payableSeniority} from './resolved-rules-v3.js';
 import {dictionary} from './dictionary-v2.js';
 import {aggregateFacts} from './economics-v2.js';
 import {nightRateFor,increase2027,INCREASE_SOURCE} from './payroll-rates.js';
@@ -173,6 +173,45 @@ export function salaryIncreaseJanuary(period,profile,personal=null){
   difference+=senior.quarters*(after.quarterRate-before.quarterRate)+(senior.initialBiennium?after.bienniumRate-before.bienniumRate:0);
  }
  return {amount:difference*percent/100,partial:!senior};
+}
+// Display-only counterfactual: apply December 2026 prices to the very same
+// 2027 units, contract and seniority. Do not recalculate eligibility or payments.
+export function conceptIncrease2027(concept,{period,profile,personal=null,facts=null,result}){
+ if(!isPeriod(period)||!period.startsWith('2027-')||(concept.kind==='variable'&&facts?.period&&!facts.period.startsWith('2027-')))return null;
+ const id=concept.id;
+ const eligible=['salary','seniority','fixed-premium','special-fixed','aac','polyvalence','night','nona','conveni','official-holiday','official-holiday-e','worked-holiday-e','special-day','vacation-bonus','extra-salary','extra-seniority','extra-fixed-premium','extra-special-fixed'];
+ if(!eligible.includes(id))return null;
+ const after=result?.expected;
+ if(!Number.isFinite(after))return {before:null,after:null,delta:null,partial:true};
+ let before=null;
+ const old=ruleFor(concept,'2026-12'),current=ruleFor(concept,period);
+ if(id==='official-holiday'||id==='official-holiday-e'){
+  if(after===0)before=0;
+  else if(Array.isArray(result.unitsByDate)){
+   const rates=result.unitsByDate.map(u=>officialHolidayRate(2026,u.percent,u.mode));
+   if(rates.every(Number.isFinite))before=rates.reduce((a,b)=>a+b,0);
+  }
+ }else if(id==='worked-holiday-e'||id==='special-day'){
+  const units=result.labour?.value;
+  if(Number.isFinite(units))before=units*(id==='worked-holiday-e'?60:202.39);
+ }else if(id==='seniority'||id==='extra-seniority'){
+  const s=id==='seniority'?payableSeniority(personal?.joined,period):payableSeniorityForExtra(personal?.joined,period);
+  if(s&&Number.isFinite(profile?.percent)&&old)
+   before=(s.quarters*old.quarterRate+(s.initialBiennium?old.bienniumRate:0))*profile.percent/100*(id==='extra-seniority'?(current?.factor||1):1);
+ }else if(id==='vacation-bonus'){
+  if(old?.base&&current?.base)before=after*old.base/current.base;
+ }else if(['extra-salary','extra-fixed-premium','extra-special-fixed'].includes(id)){
+  const ordinary={'extra-salary':'salary','extra-fixed-premium':'fixed-premium','extra-special-fixed':'special-fixed'}[id];
+  const base=ruleFor({id:ordinary},'2026-12')?.base;
+  if(Number.isFinite(base)&&Number.isFinite(profile?.percent))before=base*profile.percent/100*(id==='extra-salary'&&period.endsWith('-12')?1.3333:1);
+ }else if(old?.formula==='proportional'&&Number.isFinite(profile?.percent)){
+  before=old.base*profile.percent/100;
+ }else if(Number.isFinite(old?.rate)&&Number.isFinite(result.labour?.value)){
+  before=old.rate*result.labour.value;
+ }
+ if(!Number.isFinite(before))return {before:null,after,delta:null,partial:true};
+ const cents=n=>Math.round((n+Number.EPSILON)*100);
+ return {before:cents(before)/100,after:cents(after)/100,delta:(cents(after)-cents(before))/100,partial:result.state==='partial'};
 }
 export function calculate(concept,{profile,facts,period,personal=null,history=[],vacationBasis=null,receivedHistory=null}){
  if(['official-holiday','official-holiday-e','special-day','vacation-premiums','worked-holiday-e'].includes(concept.id)){
